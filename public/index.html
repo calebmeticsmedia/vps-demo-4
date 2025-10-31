@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VPS Demo (Minimal)</title>
+  <style>
+    body{font-family:system-ui,Arial;padding:2rem;max-width:700px;margin:auto;line-height:1.5}
+    .card{padding:1rem;border:1px solid #ddd;border-radius:12px;margin:1rem 0}
+    button{padding:.6rem 1rem;cursor:pointer}
+    .ok{color:green}.err{color:#b00020}
+    pre{background:#fafafa;border:1px solid #eee;padding:1rem;border-radius:8px;overflow:auto}
+  </style>
+</head>
+<body>
+  <h1>VPS Demo (Minimal)</h1>
+  <p>Two real API calls to prove the server works.</p>
+
+  <div class="card">
+    <h3>Read: Fetch Data (GET)</h3>
+    <button id="getBtn">Fetch Data</button>
+    <span id="getMsg"></span>
+  </div>
+
+  <div class="card">
+    <h3>Write: Save an Event (POST)</h3>
+    <button id="writeBtn">Write Data</button>
+    <span id="writeMsg"></span>
+  </div>
+
+  <div class="card">
+    <h3>Metrics (Live)</h3>
+    <pre id="metricsBox">Loading…</pre>
+  </div>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+async function j(url,opts){const r=await fetch(url,opts); if(!r.ok) throw new Error(r.status); return r.json();}
+
+$('getBtn').onclick = async () => {
+  try {
+    const d = await j('/api/time');
+    $('getMsg').textContent = 'Server time: ' + d.time;
+    $('getMsg').className = 'ok';
+    loadMetrics();
+  } catch {
+    $('getMsg').textContent = 'Error';
+    $('getMsg').className = 'err';
+  }
+};
+
+$('writeBtn').onclick = async () => {
+  try {
+    const d = await j('/api/write', { method:'POST' });
+    $('writeMsg').textContent = 'Writes so far: ' + d.total;
+    $('writeMsg').className = 'ok';
+    loadMetrics();
+  } catch {
+    $('writeMsg').textContent = 'Error';
+    $('writeMsg').className = 'err';
+  }
+};
+
+async function loadMetrics(){
+  try {
+    const m = await j('/api/metrics');
+    $('metricsBox').textContent = JSON.stringify(m, null, 2);
+  } catch {
+    $('metricsBox').textContent = 'Error loading metrics';
+  }
+}
+loadMetrics();
+</script>
+</body>
+</html>
